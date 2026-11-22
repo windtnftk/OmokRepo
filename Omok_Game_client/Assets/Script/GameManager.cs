@@ -1,6 +1,5 @@
 using Assets.Script;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public enum GameState
 {
@@ -131,8 +130,27 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void PrepareForRematch()
+    {
+        if (board != null)
+        {
+            board.ResetBoard();
+        }
+
+        placeSucces = PlaceSucces.None;
+        currentRoomId = 0;
+        isMyTurn = false;
+        isTurn = 0;
+        IsPlaceRequestPending = false;
+        pendingSince = 0f;
+    }
+
     public void GameReLoad()
     {
-        SceneManager.LoadScene("MainScene");
+        PrepareForRematch();
+        if (UiManager != null)
+        {
+            UiManager.ReturnToMatchForRetry();
+        }
     }
 }

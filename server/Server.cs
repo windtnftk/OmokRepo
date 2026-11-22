@@ -530,11 +530,7 @@ namespace ServerApp
             switch (systemEvent.Type)
             {
                 case SystemEventType.Disconnect:
-                    if (_waitingUserId == systemEvent.UserId)
-                    {
-                        _waitingUserId = null;
-                        _waitingUserEnqueueTick = 0;
-                    }
+                    ClearWaitingUser(systemEvent.UserId, "disconnect");
                     if (_userManager.TryGetUser(systemEvent.UserId, out SessionInfo userInfo) && userInfo.RoomId.HasValue)
                     {
                         CloseRoom(userInfo.RoomId.Value, RoomCloseReason.Disconnect, Stone.Empty, systemEvent.UserId);
@@ -608,11 +604,7 @@ namespace ServerApp
                 if (now - session.LastSeenTick >= TimeoutMs)
                 {
                     LogWarn("HEARTBEAT", $"userId={info.UserId} event=timeout elapsedMs={now - session.LastSeenTick}");
-                    if (_waitingUserId == info.UserId)
-                    {
-                        _waitingUserId = null;
-                        _waitingUserEnqueueTick = 0;
-                    }
+                    ClearWaitingUser(info.UserId, "heartbeat-timeout");
                     SafeCloseSession(session);
                     continue;
                 }
@@ -655,6 +647,19 @@ namespace ServerApp
 
             string waiting = _waitingUserId.HasValue ? _waitingUserId.Value.ToString() : "none";
             Console.WriteLine($"[{Timestamp()}][STATUS] connected={connected} matching={matching} waiting={waiting} rooms={_rooms.Count}");
+        }
+
+        private bool ClearWaitingUser(int userId, string reason)
+        {
+            if (_waitingUserId != userId)
+            {
+                return false;
+            }
+
+            _waitingUserId = null;
+            _waitingUserEnqueueTick = 0;
+            LogInfo("MATCH", $"userId={userId} event=dequeue reason={FormatReason(reason)} waiting=none");
+            return true;
         }
 
         private static void LogInfo(string category, string message)
