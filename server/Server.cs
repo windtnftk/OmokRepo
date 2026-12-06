@@ -222,7 +222,7 @@ namespace ServerApp
                     if (!handshakeDone)
                     {
                         if (!TryHandshake(packetType, payloadBytes, session, ipPort))
-                        {
+                        {   
                             break;
                         }
                         handshakeDone = true;
